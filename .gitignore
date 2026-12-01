@@ -230,7 +230,8 @@ crash.log
 # Local data files: too large for Git, and dataset terms may restrict redistribution
 data/
 
-# dbt generated files
-transform/target/
-transform/dbt_packages/
-transform/logs/.user.yml
+# dbt generated files, in any dbt project in the repo
+target/
+dbt_packages/
+logs/
+.user.yml
