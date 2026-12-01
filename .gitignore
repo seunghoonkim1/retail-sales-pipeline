@@ -233,4 +233,4 @@ data/
 # dbt generated files
 transform/target/
 transform/dbt_packages/
-transform/logs/
+transform/logs/.user.yml
