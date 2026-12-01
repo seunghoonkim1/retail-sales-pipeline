@@ -1,0 +1,5 @@
+name: spike_iceberg
+version: "1.0.0"
+profile: spike_iceberg
+model-paths: ["models"]
+macro-paths: ["macros"]

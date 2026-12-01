@@ -10,6 +10,7 @@
 - Temporary credentials from `aws login` are short-lived. Expired credentials made every DuckDB request fail with "403 Forbidden," which looked like a permissions problem. A correctly signed direct request to the same endpoint, with fresh credentials, returned 200.
 - Exported credentials override the profile for every tool, including Terraform. When they expire, everything fails with ExpiredToken, even though the login session is still valid. Clear and re-export them together.
 - In Lambda, none of this applies: the function's role credentials are renewed automatically.
+- Every "403 Forbidden" in this spike so far was caused by expired credentials. Check credentials first when a 403 appears.
 
 ## DuckDB + Glue
 
@@ -30,7 +31,8 @@
 
 ## dbt-duckdb (step D)
 
-- (to be filled in)
+- With the override, an incremental run replacing one partition succeeded in about 2 seconds. Athena showed 21,343 rows per partition and units matching local silver (234,793 and 236,804): no duplicates, nothing missing.
+- dbt --full-refresh fails: dbt swaps tables with renames and a drop in one transaction, and Glue's Iceberg catalog cannot commit those together with data changes. Rebuilding all data works instead by running the incremental model with every partition named (delete+insert per partition). Changing a table's structure requires dropping it outside dbt (Glue API or Athena DROP TABLE), then letting dbt recreate it.
 
 ## dbt-athena (step E)
 

@@ -1,0 +1,28 @@
+spike_iceberg:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ":memory:" # a temporary DuckDB, like Lambda's
+      threads: 1
+      extensions:
+        - httpfs
+        - aws
+        - iceberg
+      secrets:
+        - type: s3
+          provider: credential_chain
+          chain: env
+          region: us-east-2
+      settings:
+        iceberg_use_metadata_log: false
+      attach:
+        - path: "{{ env_var('AWS_ACCOUNT_ID') }}"
+          alias: glue
+          type: iceberg
+          options:
+            endpoint_type: glue
+            default_table_location_from_namespace: true
+        - path: ../../../data/warehouse/dev.duckdb
+          alias: local
+          read_only: true
