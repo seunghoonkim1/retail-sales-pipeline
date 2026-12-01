@@ -36,4 +36,9 @@
 
 ## dbt-athena (step E)
 
-- (to be filled in)
+- dbt-athena 1.11.2 supports only append, microbatch, and merge for Iceberg tables. insert_overwrite (replace whole partitions) is not available.
+- Whole-partition replacement works with append plus a pre-hook that deletes the requested partitions. Verified: 21,343 rows per partition after re-running week 11452, units matching local silver (234,793 and 236,804).
+- The delete and the insert are separate Athena queries, not one transaction: if the insert fails, the week stays missing until the next run (a rerun fixes it).
+- An incremental run is about 4 Athena queries (delete, create temp table, insert, row count) and took about 13 seconds, versus about 2 with dbt-duckdb. Each Athena query has a few seconds of start-up overhead.
+- --full-refresh works: dbt-athena builds a new table and swaps it in with renames, run as separate statements.
+- Cost: each run scanned under 1 MB; with Athena's 10 MB minimum per query, about 50 MB billed, roughly $0.0003 per run.
