@@ -24,7 +24,9 @@
 
 ## Athena reads DuckDB's tables (step C)
 
-- (to be filled in)
+- Athena read the table DuckDB wrote, applying DuckDB's delete file correctly: 21,343 rows per partition, not the 42,686 it would show if deleted rows were included.
+- Total units and sales per partition matched local silver exactly (11451: 234,793 units, $714,776.28; 11452: 236,804 units, $705,245.44).
+- The count query took under 1 second and scanned 20 bytes: Athena answered from Iceberg's metadata rather than reading the data files.
 
 ## dbt-duckdb (step D)
 
