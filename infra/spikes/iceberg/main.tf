@@ -33,7 +33,8 @@ resource "aws_s3_bucket_public_access_block" "spike" {
 
 # A namespace in the Glue catalog for the spike's Iceberg tables.
 resource "aws_glue_catalog_database" "spike" {
-  name = "retail_spike" # Glue and Athena names use underscores, not hyphens
+  name         = "retail_spike"
+  location_uri = "s3://${aws_s3_bucket.spike.bucket}/warehouse/retail_spike"
 }
 
 # Athena settings, including where query results are saved.
