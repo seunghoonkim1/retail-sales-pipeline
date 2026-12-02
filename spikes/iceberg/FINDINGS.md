@@ -42,3 +42,14 @@
 - An incremental run is about 4 Athena queries (delete, create temp table, insert, row count) and took about 13 seconds, versus about 2 with dbt-duckdb. Each Athena query has a few seconds of start-up overhead.
 - --full-refresh works: dbt-athena builds a new table and swaps it in with renames, run as separate statements.
 - Cost: each run scanned under 1 MB; with Athena's 10 MB minimum per query, about 50 MB billed, roughly $0.0003 per run.
+
+## Step G: DuckDB writing to S3 Tables (option A2)
+
+Decision rule, set before testing:
+
+- Choose A2 if (1) the spike model builds, replaces a partition, and full-refreshes on S3 Tables with results correct in Athena, needing only configuration (at most, the known delete macro), and (2) the real project builds and passes its tests on dbt v2 with only small changes.
+- Otherwise, choose B2 (Athena writing to S3 Tables).
+
+Findings:
+
+- (to be filled in)
