@@ -69,3 +69,7 @@ Findings:
 - Result: choose A2. dbt v2 with the DuckDB 2.x driver writes Iceberg tables to S3 Tables; Athena serves them.
 - Why full refresh worked on S3 Tables but not on Glue: classic dbt-duckdb swaps tables (temporary table, renames, drop) in one transaction, which Glue's catalog cannot commit. dbt v2 with stage_create_tables: false and disable_multi_table_commit: true instead drops the table and creates it again, as separate commits. Untested: whether dbt v2 with those settings (and purge_requested: false) would also work on Glue.
 - Trade-off: full refresh is no longer atomic. The table is briefly missing during the rebuild, and stays missing if creation fails, until rerun.
+
+## Cleanup
+
+- Spike infrastructure destroyed on 2026-12-01 with `terraform destroy`, after deleting the S3 Tables table manually. The S3 Tables analytics integration remains enabled for the real build.
