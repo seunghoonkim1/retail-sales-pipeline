@@ -67,3 +67,5 @@ Findings:
 - The real project built on dbt v2 (2.0.13) with the DuckDB 2.0.1 driver: 82 of 82 (17 models, 64 tests, 1 seed) in about 3 m 50 s, including the incremental-matches-full-rebuild and reconciliation tests. The only change: moving `meta` under `config` in the sources file, which dbt v1 also accepts.
 - Decision rule, part 2 (real project on dbt v2): met.
 - Result: choose A2. dbt v2 with the DuckDB 2.x driver writes Iceberg tables to S3 Tables; Athena serves them.
+- Why full refresh worked on S3 Tables but not on Glue: classic dbt-duckdb swaps tables (temporary table, renames, drop) in one transaction, which Glue's catalog cannot commit. dbt v2 with stage_create_tables: false and disable_multi_table_commit: true instead drops the table and creates it again, as separate commits. Untested: whether dbt v2 with those settings (and purge_requested: false) would also work on Glue.
+- Trade-off: full refresh is no longer atomic. The table is briefly missing during the rebuild, and stays missing if creation fails, until rerun.
