@@ -1,0 +1,23 @@
+spike_s3tables:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ":memory:"
+      threads: 1
+      settings:
+        iceberg_use_metadata_log: false
+      extensions:
+        - iceberg
+        - aws
+        - httpfs
+      secrets:
+        - type: s3
+          name: s3_tables_secret
+          provider: credential_chain
+          chain: env
+          region: us-east-2
+      attach:
+        - path: ../../../data/warehouse/dev.duckdb
+          alias: local
+          read_only: true

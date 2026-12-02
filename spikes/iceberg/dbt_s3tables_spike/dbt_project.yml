@@ -1,0 +1,8 @@
+name: spike_s3tables
+version: "1.0.0"
+profile: spike_s3tables
+model-paths: ["models"]
+macro-paths: ["macros"]
+
+flags:
+  use_catalogs_v2: true # required for catalogs.yml, per the AWS article

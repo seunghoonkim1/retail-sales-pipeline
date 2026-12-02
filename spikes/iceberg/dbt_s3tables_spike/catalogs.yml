@@ -1,0 +1,14 @@
+catalogs:
+  - name: s3tables_rest
+    type: iceberg_rest
+    table_format: iceberg
+    config:
+      duckdb:
+        endpoint: "https://s3tables.us-east-2.amazonaws.com/iceberg"
+        authorization_type: SIGV4
+        warehouse: "{{ env_var('TABLE_BUCKET_ARN') }}"
+        default_schema: retail_spike
+        secret: s3_tables_secret
+        stage_create_tables: false # write directly; no temporary table and rename
+        disable_multi_table_commit: true # S3 Tables has no multi-table commit
+        purge_requested: true # S3 Tables requires purge when dropping tables

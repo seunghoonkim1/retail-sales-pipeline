@@ -1,0 +1,4 @@
+name: spike_athena
+version: "1.0.0"
+profile: spike_athena
+model-paths: ["models"]

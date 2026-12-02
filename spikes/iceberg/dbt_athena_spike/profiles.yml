@@ -1,0 +1,12 @@
+spike_athena:
+  target: dev
+  outputs:
+    dev:
+      type: athena
+      region_name: us-east-2
+      database: awsdatacatalog # Athena's name for the Glue catalog
+      schema: retail_spike # the Glue database
+      work_group: retail-spike
+      s3_staging_dir: s3://retail-sales-pipeline-spike-iceberg-00445084/athena-results/
+      s3_data_dir: s3://retail-sales-pipeline-spike-iceberg-00445084/warehouse/
+      threads: 1
