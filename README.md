@@ -36,6 +36,7 @@ Each decision is recorded as an [Architecture Decision Record](docs/adr/):
 - **SCD2 item mapping rebuilt from raw snapshots.** Retailer item numbers can move to different SKUs over time. The full history is rebuilt from dated item master snapshots, with an optional effective date for changes recorded late. Each sale uses the mapping valid on its date.
 - **Incremental loading by source partition** ([ADR 0006](docs/adr/0006-incremental-loading-by-day.md), [ADR 0007](docs/adr/0007-select-incremental-work-by-source-partition.md)). Runs replace whole days, so reprocessing a corrected week never creates duplicates, and read only the requested partitions' files.
 - **Ratios stored with their parts.** U/S/W is stored alongside units and store counts, so it can be re-aggregated correctly: monthly U/S/W is units / store-weeks, never an average of weekly values.
+- **dbt v2 with a pinned DuckDB 2.x driver** ([ADR 0008](docs/adr/0008-write-iceberg-tables-with-dbt-v2-and-duckdb-on-s3-tables.md)). Chosen after a spike comparing four ways to write Iceberg tables in AWS; the same engine runs locally and in the cloud.
 
 ## Data quality
 
@@ -67,12 +68,13 @@ Measured locally (WSL2), warm cache:
 
 ## Running it locally
 
-**Prerequisites:** Linux or WSL, [uv](https://docs.astral.sh/uv/), and the M5 data from Kaggle (free account; accept the competition rules).
+**Prerequisites:** Linux or WSL, [uv](https://docs.astral.sh/uv/), [dbc](https://docs.columnar.tech/dbc/) (`uv tool install dbc`), and the M5 data from Kaggle (free account; accept the competition rules).
 
 ```bash
 git clone https://github.com/seunghoonkim1/retail-sales-pipeline.git
 cd retail-sales-pipeline
-uv sync
+uv sync    # Python packages, including dbt v2, from uv.lock
+dbc sync   # the pinned DuckDB driver dbt v2 uses, from dbc.toml
 
 # Put the M5 files in data/raw/m5/ (calendar.csv, sales_train_evaluation.csv, sell_prices.csv)
 

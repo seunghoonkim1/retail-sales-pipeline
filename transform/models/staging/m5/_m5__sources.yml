@@ -1,8 +1,9 @@
 sources:
   - name: m5
     description: Weekly M5 files delivered to bronze by the replay script.
-    meta:
-      external_location: "read_csv('../data/bronze/m5/{name}/**/*.csv', all_varchar = true, filename = true, hive_partitioning = true, hive_types_autocast = false)"
+    config:
+      meta:
+        external_location: "read_csv('../data/bronze/m5/{name}/**/*.csv', all_varchar = true, filename = true, hive_partitioning = true, hive_types_autocast = false)"
     tables:
       - name: sales
         description: Daily units per item and store; one file per Walmart week.
@@ -12,9 +13,11 @@ sources:
         description: One row per day, mapping dates to Walmart weeks.
       - name: item_master_products
         description: Full item master snapshots, main tab. One folder per snapshot date.
-        meta:
-          external_location: "read_csv('../data/bronze/m5/item_master/*/products.csv', all_varchar = true, filename = true, hive_partitioning = true, hive_types_autocast = false)"
+        config:
+          meta:
+            external_location: "read_csv('../data/bronze/m5/item_master/*/products.csv', all_varchar = true, filename = true, hive_partitioning = true, hive_types_autocast = false)"
       - name: item_master_channel_items
         description: Full item master snapshots, channel item map. One folder per snapshot date.
-        meta:
-          external_location: "read_csv('../data/bronze/m5/item_master/*/channel_items.csv', all_varchar = true, filename = true, hive_partitioning = true, hive_types_autocast = false)"
+        config:
+          meta:
+            external_location: "read_csv('../data/bronze/m5/item_master/*/channel_items.csv', all_varchar = true, filename = true, hive_partitioning = true, hive_types_autocast = false)"
