@@ -39,7 +39,7 @@ for label, create_secret in SECRETS.items():
             "SELECT schema_name FROM information_schema.schemata WHERE catalog_name = 'glue'"
         ).fetchall()
         print(f"{label}: OK, sees {[s[0] for s in schemas]}")
-    except Exception as error:
+    except duckdb.Error as error:
         print(f"{label}: FAILED, {str(error)[:200]}")
     finally:
         con.close()

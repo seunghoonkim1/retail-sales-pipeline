@@ -51,19 +51,32 @@ source = """
 # DuckDB can't drop Glue Iceberg tables (Glue rejects its purge request),
 # so leftover tables are deleted with the AWS CLI before running this script.
 
-step(con, "1. create empty table",
-     f"CREATE TABLE {TABLE} WITH ('location' = '{LOCATION}') AS {source} LIMIT 0")
+step(
+    con,
+    "1. create empty table",
+    f"CREATE TABLE {TABLE} WITH ('location' = '{LOCATION}') AS {source} LIMIT 0",
+)
 if os.environ.get("SKIP_PARTITION") != "1":
-    step(con, "2. partition by source_partition",
-         f"ALTER TABLE {TABLE} SET PARTITIONED BY (source_partition)")
-step(con, "3. insert two weeks",
-     f"INSERT INTO {TABLE} {source} WHERE source_partition IN ('11451', '11452')")
+    step(
+        con,
+        "2. partition by source_partition",
+        f"ALTER TABLE {TABLE} SET PARTITIONED BY (source_partition)",
+    )
+step(
+    con,
+    "3. insert two weeks",
+    f"INSERT INTO {TABLE} {source} WHERE source_partition IN ('11451', '11452')",
+)
 counts(con, "after insert")
 
-step(con, "4. delete week 11452",
-     f"DELETE FROM {TABLE} WHERE source_partition = '11452'")
+step(
+    con, "4. delete week 11452", f"DELETE FROM {TABLE} WHERE source_partition = '11452'"
+)
 counts(con, "after delete")
 
-step(con, "5. insert week 11452 again",
-     f"INSERT INTO {TABLE} {source} WHERE source_partition = '11452'")
+step(
+    con,
+    "5. insert week 11452 again",
+    f"INSERT INTO {TABLE} {source} WHERE source_partition = '11452'",
+)
 counts(con, "after re-insert")

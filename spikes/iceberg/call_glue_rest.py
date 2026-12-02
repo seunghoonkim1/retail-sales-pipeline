@@ -21,7 +21,9 @@ request = AWSRequest(method="GET", url=URL)
 SigV4Auth(credentials, "glue", "us-east-2").add_auth(request)
 
 try:
-    with urllib.request.urlopen(urllib.request.Request(URL, headers=dict(request.headers))) as response:
+    with urllib.request.urlopen(
+        urllib.request.Request(URL, headers=dict(request.headers))
+    ) as response:
         print("Status:", response.status)
         print(response.read().decode()[:500])
 except urllib.error.HTTPError as error:
