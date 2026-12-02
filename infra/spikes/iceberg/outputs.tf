@@ -12,3 +12,8 @@ output "athena_workgroup" {
   description = "Athena workgroup for the spike"
   value       = aws_athena_workgroup.spike.name
 }
+
+output "table_bucket_arn" {
+  description = "ARN of the spike's S3 table bucket"
+  value       = aws_s3tables_table_bucket.spike.arn
+}

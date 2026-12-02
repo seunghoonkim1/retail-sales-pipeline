@@ -52,4 +52,18 @@ Decision rule, set before testing:
 
 Findings:
 
-- (to be filled in)
+- Making S3 Tables visible to Athena requires enabling the analytics integration once per region (done in the console for the spike). For the real build: automate it if Terraform or the CLI supports it; otherwise, document it as a one-time manual step.
+- dbt v2 (2.0.13) bundles its own DuckDB, version 1.5.4. With it, the first incremental build crashed with the same internal error as DuckDB 1.5.6 in step B (a timestamp read as 1970). Setting iceberg_use_metadata_log = false in the profile did not prevent it.
+- The AWS article's models used the `table` materialization (each table created with its data in one statement; reruns drop and recreate it) and never wrote to an existing table. Our incremental build creates the table, then writes to it, which is where the crash happens.
+- The errors match two open issues in DuckDB's Iceberg extension:
+  - duckdb/duckdb-iceberg#1660: a table created empty through a REST catalog cannot be read or inserted into, because its first metadata version has no metadata-log (our pattern: create, then insert).
+  - duckdb/duckdb-iceberg#1475: with iceberg_use_metadata_log = true (the default), a catalog clock slightly ahead of the client's makes DuckDB read a stale snapshot and write on it. About 0.5 s of skew is enough.
+  - Workaround for both: iceberg_use_metadata_log = false.
+- dbt v2 can use a newer DuckDB: `dbc install duckdb` (dbc installed with `uv tool install dbc`) installed the DuckDB 2.0.1 ADBC driver, and dbt v2 used it instead of its bundled 1.5.4. Verified inside dbt v2: version() = v2.0.1, iceberg_use_metadata_log = false.
+- With DuckDB 2.0.1 inside dbt v2 and the S3 Tables catalog settings: the first incremental build succeeded (2.6 s). Replacing one partition failed with the same duplicate-match error as step D, and succeeded (2.4 s) once the known delete macro was added.
+- Athena read the S3 Tables table through s3tablescatalog with no Lake Formation grant needed: 21,343 rows per partition, units matching local silver (234,793 and 236,804).
+- --full-refresh succeeded on S3 Tables (3.4 s), using the catalog settings stage_create_tables: false, disable_multi_table_commit: true, purge_requested: true. Athena showed correct counts and units afterward.
+- Decision rule, part 1 (spike model on S3 Tables): met, with configuration plus the known delete macro.
+- The real project built on dbt v2 (2.0.13) with the DuckDB 2.0.1 driver: 82 of 82 (17 models, 64 tests, 1 seed) in about 3 m 50 s, including the incremental-matches-full-rebuild and reconciliation tests. The only change: moving `meta` under `config` in the sources file, which dbt v1 also accepts.
+- Decision rule, part 2 (real project on dbt v2): met.
+- Result: choose A2. dbt v2 with the DuckDB 2.x driver writes Iceberg tables to S3 Tables; Athena serves them.

@@ -50,3 +50,14 @@ resource "aws_athena_workgroup" "spike" {
     }
   }
 }
+
+# An S3 table bucket: AWS-managed storage for Iceberg tables.
+resource "aws_s3tables_table_bucket" "spike" {
+  name = "${var.project}-spike-tables-${random_id.suffix.hex}"
+}
+
+# A namespace in the table bucket: the equivalent of a Glue database.
+resource "aws_s3tables_namespace" "spike" {
+  namespace        = "retail_spike"
+  table_bucket_arn = aws_s3tables_table_bucket.spike.arn
+}
