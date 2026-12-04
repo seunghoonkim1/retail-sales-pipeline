@@ -1,11 +1,18 @@
 # Bucket names are global across all AWS accounts, so a random suffix keeps them unique.
-resource "random_id" "bronze_suffix" {
+# One suffix per environment, shared by all its buckets.
+resource "random_id" "suffix" {
   byte_length = 4
+}
+
+# Renamed from bronze_suffix: the same resource, so nothing is recreated.
+moved {
+  from = random_id.bronze_suffix
+  to   = random_id.suffix
 }
 
 # Raw files exactly as delivered: the permanent record everything else is rebuilt from.
 resource "aws_s3_bucket" "bronze" {
-  bucket = "${var.project}-${var.stage}-bronze-${random_id.bronze_suffix.hex}"
+  bucket = "${var.project}-${var.stage}-bronze-${random_id.suffix.hex}"
 
   lifecycle {
     prevent_destroy = true # real data: Terraform refuses to delete this bucket
